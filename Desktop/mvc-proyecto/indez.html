@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍔 COMPARATIVA MVC vs SIN MVC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 15px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .card.mvc {
+            border-top: 8px solid #2ecc71;
+        }
+        
+        .card.chaos {
+            border-top: 8px solid #e74c3c;
+        }
+        
+        .card-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .card-title h2 {
+            margin-left: 15px;
+        }
+        
+        .badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .badge.good {
+            background: #2ecc71;
+        }
+        
+        .badge.bad {
+            background: #e74c3c;
+        }
+        
+        .controls {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        select, input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-mvc {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .btn-mvc:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .btn-chaos {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-chaos:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            min-height: 150px;
+        }
+        
+        .result.mvc {
+            background: #d5f4e6;
+            border: 2px solid #2ecc71;
+        }
+        
+        .result.chaos {
+            background: #fadbd8;
+            border: 2px solid #e74c3c;
+        }
+        
+        .result h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .code-preview {
+            margin-top: 30px;
+            padding: 15px;
+            background: #2c3e50;
+            color: #ecf0f1;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            white-space: pre;
+        }
+        
+        .pros-cons {
+            margin-top: 20px;
+        }
+        
+        .pros-cons ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .pros-cons li {
+            margin-bottom: 8px;
+        }
+        
+        .good-list {
+            color: #27ae60;
+        }
+        
+        .bad-list {
+            color: #c0392b;
+        }
+        
+        .flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 30px 0;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .flow span {
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin: 0 5px;
+        }
+        
+        .flow-model {
+            background: #e74c3c;
+        }
+        
+        .flow-controller {
+            background: #3498db;
+        }
+        
+        .flow-view {
+            background: #2ecc71;
+        }
+        
+        .flow-arrow {
+            font-size: 24px;
+            margin: 0 10px;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+        
+        .highlight {
+            background: yellow;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍔 COMPARATIVA: CON MVC vs SIN MVC</h1>
+            <p>Mismo pedido de hamburguesa, dos formas completamente diferentes de programarlo</p>
+        </header>
+        
+        <div class="flow">
+            <span class="flow-view">VISTA</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-controller">CONTROLADOR</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-model">MODELO</span>
+            <span class="flow-arrow">↺</span>
+        </div>
+        
+        <div class="comparison-container">
+            <!-- LADO MVC -->
+            <div class="card mvc">
+                <div class="card-title">
+                    <span class="badge good">✅ CON MVC</span>
+                    <h2>ORGANIZADO</h2>
+                </div>
+                
+                <div class="pros-cons">
+                    <p><strong>VENTAJAS:</strong></p>
+                    <ul class="good-list">
+                        <li>Código separado y organizado</li>
+                        <li>Fácil de mantener y escalar</li>
+                        <li>Se pueden hacer cambios en una parte sin afectar las otras</li>
+                        <li>Ideal para trabajo en equipo</li>
+                    </ul>
+                </div>
+                
+                <div class="controls">
+                    <h3>Realizar Pedido (MVC):</h3>
+                    <div class="form-group">
+                        <label>Tipo de Hamburguesa:</label>
+                        <select id="tipo-mvc">
+                            <option value="Clásica">Clásica ($5)</option>
+                            <option value="Doble">Doble (+$2)</option>
+                            <option value="Especial">Especial (+$3)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="queso-mvc">
+                            🧀 Queso extra (+$1)
+                        </label>
+                    </div>
+                    
+                    <div class="buttons">
+                        <button class="btn-mvc" onclick="hacerPedidoMVC()">
+                            🍔 PEDIR CON MVC
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="result mvc" id="resultado-mvc">
+                    <h3>📋 RESULTADO MVC:</h3>
+                    <p>Haz clic en "PEDIR CON MVC" para ver el pedido procesado con el patrón Modelo-Vista-Controlador.</p>
+                </div>
+                
+                <div class="code-preview" id="codigo-mvc">
+// CÓDIGO MVC (ORGANIZADO)
+// =======================
+class HamburguesaModelo {      // DATOS
+    preparar(tipo, queso) {
+        return { tipo, queso, precio: calcularPrecio() };
+    }
+}
+
+class HamburguesaVista {       // INTERFAZ
+    mostrar(pedido) {
+        actualizarHTML(pedido);
+    }
+}
+
+class HamburguesaControlador { // COORDINADOR
+    procesar() {
+        datos = vista.obtenerDatos();
+        pedido = modelo.preparar(datos);
+        vista.mostrar(pedido);
+    }
+}
+                </div>
+            </div>
+            
+            <!-- LADO SIN MVC -->
+            <div class="card chaos">
+                <div class="card-title">
+                    <span class="badge bad">❌ SIN MVC</span>
+                    <h2>TODO MEZCLADO</h2>
+                </div>
+                
+                <div class="pros-cons">
+                    <p><strong>PROBLEMAS:</strong></p>
+                    <ul class="bad-list">
+                        <li>Código desorganizado y difícil de leer</li>
+                        <li>Imposible de mantener en proyectos grandes</li>
+                        <li>Un cambio pequeño puede romper todo</li>
+                        <li>No se puede trabajar en equipo</li>
+                    </ul>
+                </div>
+                
+                <div class="controls">
+                    <h3>Realizar Pedido (Sin MVC):</h3>
+                    <div class="form-group">
+                        <label>Tipo de Hamburguesa:</label>
+                        <select id="tipo-chaos">
+                            <option value="Clásica">Clásica ($5)</option>
+                            <option value="Doble">Doble (+$2)</option>
+                            <option value="Especial">Especial (+$3)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="queso-chaos">
+                            🧀 Queso extra (+$1)
+                        </label>
+                    </div>
+                    
+                    <div class="buttons">
+                        <button class="btn-chaos" onclick="hacerPedidoCaos()">
+                            🍔 PEDIR SIN MVC
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="result chaos" id="resultado-chaos">
+                    <h3>📋 RESULTADO SIN MVC:</h3>
+                    <p>Haz clic en "PEDIR SIN MVC" para ver el mismo pedido procesado con código desorganizado.</p>
+                </div>
+                
+                <div class="code-preview" id="codigo-chaos">
+// CÓDIGO SIN MVC (CAÓTICO)
+// ========================
+function hacerTodoEnUnaFuncion() {
+    // Obtener datos del HTML
+    tipo = document.getElementById('tipo').value;
+    queso = document.getElementById('queso').checked;
+    
+    // Calcular precio
+    precio = 5;
+    if (tipo == 'Doble') precio += 2;
+    if (tipo == 'Especial') precio += 3;
+    if (queso) precio += 1;
+    
+    // Actualizar HTML
+    document.getElementById('resultado').innerHTML = 
+        'Pedido: ' + tipo + (queso?' con queso':'') + 
+        ' Precio: $' + precio;
+    
+    // Guardar en base de datos (aquí mezclado también)
+    // Enviar email de confirmación (más código mezclado)
+    // Actualizar inventario (todo en la misma función)
+}
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>🎯 <strong>Conclusión:</strong> MVC organiza el código en 3 capas separadas, haciendo el desarrollo más fácil, mantenible y escalable.</p>
+            <p style="margin-top: 10px; font-size: 0.8em;">Ambos botones hacen exactamente el mismo pedido, pero con arquitecturas diferentes.</p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // IMPLEMENTACIÓN CON MVC (ORGANIZADA)
+        // ============================================
+        
+        // 1. MODELO - Maneja datos y lógica de negocio
+        class HamburguesaModeloMVC {
+            preparar(tipo, conQueso) {
+                // Lógica de negocio separada
+                let precioBase = 5;
+                let adicional = 0;
+                
+                if (tipo === "Doble") adicional += 2;
+                if (tipo === "Especial") adicional += 3;
+                if (conQueso) adicional += 1;
+                
+                const precioTotal = precioBase + adicional;
+                
+                // Datos estructurados
+                return {
+                    tipo: tipo,
+                    conQueso: conQueso,
+                    precio: precioTotal,
+                    ingredientes: this.obtenerIngredientes(tipo, conQueso),
+                    hora: new Date().toLocaleTimeString(),
+                    codigoPedido: 'MVC-' + Date.now().toString().slice(-6)
+                };
+            }
+            
+            obtenerIngredientes(tipo, conQueso) {
+                const base = ['Pan', 'Carne', 'Lechuga', 'Tomate'];
+                const extras = conQueso ? ['Queso'] : [];
+                
+                if (tipo === "Doble") base.push('Carne extra');
+                if (tipo === "Especial") base.push('Salsa especial', 'Cebolla caramelizada');
+                
+                return [...base, ...extras];
+            }
+        }
+        
+        // 2. VISTA - Maneja la interfaz de usuario
+        class HamburguesaVistaMVC {
+            obtenerSeleccion() {
+                return {
+                    tipo: document.getElementById('tipo-mvc').value,
+                    conQueso: document.getElementById('queso-mvc').checked
+                };
+            }
+            
+            mostrarResultado(pedido) {
+                const resultado = document.getElementById('resultado-mvc');
+                resultado.innerHTML = `
+                    <h3>📋 PEDIDO PROCESADO CON MVC</h3>
+                    <p><strong>🍔 ${pedido.tipo}${pedido.conQueso ? ' con queso' : ''}</strong></p>
+                    <p>💰 <strong>Precio:</strong> $${pedido.precio}</p>
+                    <p>🥗 <strong>Ingredientes:</strong> ${pedido.ingredientes.join(', ')}</p>
+                    <p>🏷️ <strong>Código pedido:</strong> ${pedido.codigoPedido}</p>
+                    <p>⏰ <strong>Hora procesamiento:</strong> ${pedido.hora}</p>
+                    <p style="margin-top: 15px; color: #27ae60;">✅ <strong>Arquitectura:</strong> Separación clara Modelo-Vista-Controlador</p>
+                `;
+            }
+        }
+        
+        // 3. CONTROLADOR - Coordina Modelo y Vista
+        class HamburguesaControladorMVC {
+            constructor(modelo, vista) {
+                this.modelo = modelo;
+                this.vista = vista;
+            }
+            
+            procesarPedido() {
+                // Paso 1: Obtener datos de la Vista
+                const seleccion = this.vista.obtenerSeleccion();
+                
+                // Paso 2: Procesar en el Modelo
+                const pedido = this.modelo.preparar(seleccion.tipo, seleccion.conQueso);
+                
+                // Paso 3: Mostrar resultado en la Vista
+                this.vista.mostrarResultado(pedido);
+                
+                // Log para demostrar separación
+                console.log('=== FLUJO MVC ===');
+                console.log('1. Vista → Controlador:', seleccion);
+                console.log('2. Controlador → Modelo: procesar datos');
+                console.log('3. Modelo → Controlador:', pedido);
+                console.log('4. Controlador → Vista: mostrar resultado');
+                
+                return pedido;
+            }
+        }
+        
+        // Función para ejecutar MVC
+        function hacerPedidoMVC() {
+            // Inicializar componentes MVC
+            const modelo = new HamburguesaModeloMVC();
+            const vista = new HamburguesaVistaMVC();
+            const controlador = new HamburguesaControladorMVC(modelo, vista);
+            
+            // Ejecutar flujo MVC completo
+            controlador.procesarPedido();
+            
+            // Mostrar código ejecutado
+            document.getElementById('codigo-mvc').innerHTML = `// CÓDIGO MVC EJECUTADO:
+// 1. Inicialización
+const modelo = new HamburguesaModeloMVC();
+const vista = new HamburguesaVistaMVC();
+const controlador = new HamburguesaControladorMVC(modelo, vista);
+
+// 2. Flujo MVC (separado)
+// VISTA → Datos del formulario
+// CONTROLADOR → Coordina
+// MODELO → Calcula precio e ingredientes
+// VISTA → Muestra resultado
+
+// 3. Cada componente tiene UNA responsabilidad
+//    Modelo: solo datos
+//    Vista: solo interfaz  
+//    Controlador: solo coordinación`;
+        }
+        
+        // ============================================
+        // IMPLEMENTACIÓN SIN MVC (TODO MEZCLADO)
+        // ============================================
+        
+        function hacerPedidoCaos() {
+            // TODO MEZCLADO EN UNA SOLA FUNCIÓN
+            // (Código espagueti - spaghetti code)
+            
+            // 1. Obtener datos directamente del DOM
+            const tipo = document.getElementById('tipo-chaos').value;
+            const conQueso = document.getElementById('queso-chaos').checked;
+            
+            // 2. Lógica de negocio mezclada con interfaz
+            let precio = 5;
+            if (tipo === "Doble") precio += 2;
+            if (tipo === "Especial") precio += 3;
+            if (conQueso) precio += 1;
+            
+            // 3. Determinar ingredientes (mezclado)
+            let ingredientes = ['Pan', 'Carne', 'Lechuga', 'Tomate'];
+            if (conQueso) ingredientes.push('Queso');
+            if (tipo === "Doble") ingredientes.push('Carne extra');
+            if (tipo === "Especial") {
+                ingredientes.push('Salsa especial');
+                ingredientes.push('Cebolla caramelizada');
+            }
+            
+            // 4. Generar código de pedido (más lógica mezclada)
+            const codigoPedido = 'CHAOS-' + Math.floor(Math.random() * 1000000);
+            const hora = new Date().toLocaleTimeString();
+            
+            // 5. Actualizar HTML directamente
+            const resultado = document.getElementById('resultado-chaos');
+            resultado.innerHTML = `
+                <h3>📋 PEDIDO PROCESADO SIN MVC</h3>
+                <p><strong>🍔 ${tipo}${conQueso ? ' con queso' : ''}</strong></p>
+                <p>💰 <strong>Precio:</strong> $${precio}</p>
+                <p>🥗 <strong>Ingredientes:</strong> ${ingredientes.join(', ')}</p>
+                <p>🏷️ <strong>Código pedido:</strong> ${codigoPedido}</p>
+                <p>⏰ <strong>Hora procesamiento:</strong> ${hora}</p>
+                <p style="margin-top: 15px; color: #e74c3c;">⚠️ <strong>Arquitectura:</strong> Todo mezclado en una función (código espagueti)</p>
+            `;
+            
+            // 6. Más lógica mezclada (simulación)
+            // Aquí iría: guardar en BD, enviar email, actualizar inventario...
+            // TODO EN LA MISMA FUNCIÓN
+            
+            console.log('=== FLUJO SIN MVC (CAÓTICO) ===');
+            console.log('TODO EN UNA FUNCIÓN:');
+            console.log('- Obtener datos DOM');
+            console.log('- Calcular precios');
+            console.log('- Determinar ingredientes');
+            console.log('- Generar código pedido');
+            console.log('- Actualizar HTML');
+            console.log('- (Y más cosas todas mezcladas...)');
+            
+            // Mostrar código ejecutado
+            document.getElementById('codigo-chaos').innerHTML = `// CÓDIGO SIN MVC EJECUTADO (TODO MEZCLADO):
+function hacerPedidoCaos() {
+    // 1. Obtener datos DOM (Vista)
+    tipo = document.getElementById('tipo-chaos').value;
+    conQueso = document.getElementById('queso-chaos').checked;
+    
+    // 2. Lógica de negocio (Modelo) - ¡MEZCLADA!
+    precio = 5;
+    if (tipo === "Doble") precio += 2;
+    if (tipo === "Especial") precio += 3;
+    if (conQueso) precio += 1;
+    
+    // 3. Más lógica mezclada
+    ingredientes = ['Pan', 'Carne', 'Lechuga', 'Tomate'];
+    if (conQueso) ingredientes.push('Queso');
+    
+    // 4. Actualizar HTML (Vista) - ¡MEZCLADO!
+    document.getElementById('resultado-chaos').innerHTML = ...;
+    
+    // 5. Problemas:
+    // - Imposible de testear por partes
+    // - Difícil de mantener
+    // - No se puede reutilizar código
+    // - Cualquier cambio puede romper todo
+}`;
+        }
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('=== COMPARATIVA MVC vs SIN MVC ===');
+            console.log('Instrucciones:');
+            console.log('1. Usa los mismos valores en ambos lados');
+            console.log('2. Haz clic en ambos botones');
+            console.log('3. Compara resultados y código');
+            console.log('4. Mira la consola para ver el flujo de cada uno');
+        });
+    </script>
+</body>
+</html>
